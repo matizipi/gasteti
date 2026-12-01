@@ -14,6 +14,7 @@ export interface Expense {
   personalFor?: string;
   editComment?: string;
   editedAt?: string;
+  createdAt?: string;
 }
 
 const getCategoryIcon = (category: string) => {
@@ -31,10 +32,12 @@ export default function ExpenseList({
   expenses,
   onDelete,
   onEdit,
+  categoryNumbers,
 }: {
   expenses: Expense[];
   onDelete?: (id: string) => void;
   onEdit?: (expense: Expense) => void;
+  categoryNumbers?: Record<string, number>;
 }) {
   if (expenses.length === 0) {
     return (
@@ -55,6 +58,8 @@ export default function ExpenseList({
 
         const hasEditComment = Boolean(expense.editComment && expense.editComment.trim().length > 0);
         const isEdited = Boolean(expense.editedAt) || hasEditComment;
+        const categoryNumber = categoryNumbers?.[expense._id] ?? 1;
+        const displayCategory = categoryNumber > 1 ? `${expense.category} ${categoryNumber}` : expense.category;
 
         return (
           <div key={expense._id} className="expense-item card" style={{ padding: '16px', display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '12px' }}>
@@ -64,7 +69,7 @@ export default function ExpenseList({
             
             <div style={{ flex: 1, minWidth: 0 }}>
               <h4 style={{ margin: 0, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                {expense.category}
+                {displayCategory}
                 {(expense.personalAmount ?? 0) > 0 && (
                   <span style={{ fontSize: '0.7rem', background: '#ffe4e1', color: 'var(--danger)', padding: '2px 8px', borderRadius: '10px' }}>
                     Incluye ${expense.personalAmount} de {expense.personalFor}
@@ -77,7 +82,7 @@ export default function ExpenseList({
               
               {expense.description && (
                 <div style={{ fontSize: '0.9rem', color: 'var(--text-main)', margin: '4px 0', fontStyle: 'italic' }}>
-                  "{expense.description}"
+                  &ldquo;{expense.description}&rdquo;
                 </div>
               )}
 

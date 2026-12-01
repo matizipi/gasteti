@@ -340,18 +340,20 @@
 dialog.kawaii-dialog {
   margin: auto;
   border: none;
-  border-radius: 24px;
-  padding: 24px;
+  border-radius: 28px;
+  padding: 0;
   width: min(92vw, 480px);
   max-width: 92vw;
-  max-height: 90dvh;
-  overflow-y: auto;
+  max-height: 88dvh;
+  overflow: hidden;
   background: white;
   color: var(--text-main);
-  box-shadow: 0 10px 40px rgba(255, 183, 178, 0.45);
+  box-shadow: 0 14px 44px rgba(255, 183, 178, 0.45);
 }
 
 dialog.kawaii-dialog[open] {
+  display: flex;
+  flex-direction: column;
   animation: scaleUp 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
@@ -370,7 +372,9 @@ dialog.kawaii-dialog::backdrop {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 16px;
+  padding: 20px 24px 14px;
+  border-bottom: 2px dashed #f5e6f0;
+  flex-shrink: 0;
 }
 
 .edit-modal-title {
@@ -379,12 +383,37 @@ dialog.kawaii-dialog::backdrop {
   margin: 0;
 }
 
+.edit-modal-scroll {
+  --scrollbar-thumb: #df6283;
+  --scrollbar-track: #fff5f8;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 18px 18px 18px 24px;
+  margin-right: 6px;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  scrollbar-width: thin;
+}
+
+.edit-modal-footer {
+  padding: 14px 24px 20px;
+  border-top: 2px dashed #f5e6f0;
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-shrink: 0;
+  background: white;
+}
+
 .category-btn {
   border: none;
   font-family: inherit;
 }
 
 .edit-comment-textarea {
+  --scrollbar-thumb: #df6283;
+  --scrollbar-track: #fff5f8;
   field-sizing: content;
   width: 100%;
   height: auto;
@@ -392,6 +421,36 @@ dialog.kawaii-dialog::backdrop {
   max-block-size: 8lh;
   resize: vertical;
   line-height: 1.45;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  scrollbar-width: thin;
+}
+
+/* Legacy fallback for WebKit/Blink browsers without scrollbar-color */
+@supports not (scrollbar-color: auto) {
+  .edit-modal-scroll,
+  .edit-comment-textarea {
+    scrollbar-width: auto;
+  }
+
+  .edit-modal-scroll::-webkit-scrollbar,
+  .edit-comment-textarea::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  .edit-modal-scroll::-webkit-scrollbar-track,
+  .edit-comment-textarea::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+    border-radius: 100px;
+    margin: 8px 0;
+  }
+
+  .edit-modal-scroll::-webkit-scrollbar-thumb,
+  .edit-comment-textarea::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 100px;
+    border: 2px solid var(--scrollbar-track);
+  }
 }
 
 .form-error {
@@ -461,9 +520,64 @@ dialog.kawaii-dialog::backdrop {
 .icon-action-btn:focus-visible,
 .category-btn:focus-visible,
 .toggle-btn:focus-visible,
-.toggle-switch:focus-visible {
+.toggle-switch:focus-visible,
+.sort-pill:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
+}
+
+/* Sort Filter Bar */
+.sort-bar-card {
+  padding: 14px 16px;
+  margin-bottom: 16px;
+}
+
+.sort-bar-card:hover {
+  transform: none;
+  box-shadow: var(--shadow);
+}
+
+.sort-bar-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 10px;
+}
+
+.sort-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sort-pill {
+  padding: 8px 14px;
+  border-radius: 100px;
+  border: 2px solid #f0e6f0;
+  background: #faf7fa;
+  color: var(--text-main);
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.sort-pill:hover {
+  border-color: var(--primary);
+  background: #fff5f7;
+}
+
+.sort-pill.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: white;
+  box-shadow: 0 4px 12px rgba(255, 183, 178, 0.4);
 }
 
 .edited-badge {
@@ -492,7 +606,19 @@ dialog.kawaii-dialog::backdrop {
 
 @media (max-width: 480px) {
   dialog.kawaii-dialog {
-    padding: 18px;
     width: 94vw;
+    border-radius: 24px;
+  }
+
+  .edit-modal-header {
+    padding: 16px 18px 12px;
+  }
+
+  .edit-modal-scroll {
+    padding: 14px 14px 14px 18px;
+  }
+
+  .edit-modal-footer {
+    padding: 12px 18px 16px;
   }
 }

@@ -41,6 +41,7 @@ function EditExpenseDialogContent({
   onSaved: (updated: Expense) => void;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const formId = useId();
   const titleId = useId();
   const amountId = useId();
   const descId = useId();
@@ -176,7 +177,7 @@ function EditExpenseDialogContent({
         </button>
       </div>
 
-      <form onSubmit={handleSubmit} className="expense-form">
+      <form id={formId} onSubmit={handleSubmit} className="edit-modal-scroll expense-form">
         <div className="form-group">
           <label htmlFor={amountId}>Monto Total</label>
           <div className="amount-input-wrapper">
@@ -373,26 +374,27 @@ function EditExpenseDialogContent({
             {error}
           </p>
         )}
-
-        <div className="modal-actions" style={{ marginTop: '8px' }}>
-          <button
-            type="button"
-            className="btn-cancel"
-            onClick={onClose}
-            disabled={isSubmitting}
-          >
-            Cancelar
-          </button>
-          <button
-            type="submit"
-            className="btn btn-primary"
-            style={{ flex: 1 }}
-            disabled={isSubmitting}
-          >
-            {isSubmitting ? 'Guardando...' : 'Guardar cambios'}
-          </button>
-        </div>
       </form>
+
+      <div className="edit-modal-footer">
+        <button
+          type="button"
+          className="btn-cancel"
+          onClick={onClose}
+          disabled={isSubmitting}
+        >
+          Cancelar
+        </button>
+        <button
+          type="submit"
+          form={formId}
+          className="btn btn-primary"
+          style={{ flex: 1 }}
+          disabled={isSubmitting}
+        >
+          {isSubmitting ? 'Guardando...' : 'Guardar cambios'}
+        </button>
+      </div>
     </dialog>
   );
 }

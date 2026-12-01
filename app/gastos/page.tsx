@@ -1,9 +1,29 @@
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
+import { ArrowUpDown } from 'lucide-react';
 import ExpenseList, { type Expense } from '@/components/ExpenseList';
 import EditExpenseModal from '@/components/EditExpenseModal';
+
+type SortOption = 'date' | 'category' | 'amount-desc' | 'amount-asc' | 'paidBy';
+
+const SORT_OPTIONS: { id: SortOption; label: string }[] = [
+  { id: 'date', label: 'Fecha' },
+  { id: 'category', label: 'Categoría' },
+  { id: 'amount-desc', label: 'Monto mayor' },
+  { id: 'amount-asc', label: 'Monto menor' },
+  { id: 'paidBy', label: 'Quién pagó' },
+];
+
+const compareChronological = (a: Expense, b: Expense) => {
+  const dateDiff = new Date(a.date).getTime() - new Date(b.date).getTime();
+  if (dateDiff !== 0) return dateDiff;
+  const createdA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+  const createdB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+  if (createdA !== createdB) return createdA - createdB;
+  return a._id.localeCompare(b._id);
+};
 
 function GastosContent() {
   const searchParams = useSearchParams();
@@ -18,10 +38,10 @@ function GastosContent() {
   const [refreshKey, setRefreshKey] = useState(0);
   const [expenseToDelete, setExpenseToDelete] = useState<string | null>(null);
   const [expenseToEdit, setExpenseToEdit] = useState<Expense | null>(null);
+  const [sortBy, setSortBy] = useState<SortOption>('date');
 
   // If view is 'current', always force current month/year
   useEffect(() => {
-    setExpenseToEdit(null);
     if (view === 'current') {
       const d = new Date();
       setSelectedMonth(d.getMonth() + 1);
@@ -57,7 +77,7 @@ function GastosContent() {
     try {
       const res = await fetch(`/api/expenses/${expenseToDelete}`, { method: 'DELETE' });
       if (res.ok) {
-        setExpenses(prev => prev.filter((exp: any) => exp._id !== expenseToDelete));
+        setExpenses(prev => prev.filter((exp) => exp._id !== expenseToDelete));
       }
     } catch (err) {
       console.error('Error deleting expense:', err);
@@ -66,13 +86,57 @@ function GastosContent() {
     }
   };
 
-  const totalGastado = expenses.reduce((acc, exp: any) => acc + exp.amount, 0);
+  const categoryNumbers = useMemo(() => {
+    const counts: Record<string, number> = {};
+    const numbers: Record<string, number> = {};
+
+    const chronological = [...expenses].sort(compareChronological);
+    for (const exp of chronological) {
+      const nextCount = (counts[exp.category] ?? 0) + 1;
+      counts[exp.category] = nextCount;
+      numbers[exp._id] = nextCount;
+    }
+
+    return numbers;
+  }, [expenses]);
+
+  const sortedExpenses = useMemo(() => {
+    const list = [...expenses];
+    switch (sortBy) {
+      case 'category':
+        return list.sort((a, b) => {
+          const catDiff = a.category.localeCompare(b.category, 'es');
+          if (catDiff !== 0) return catDiff;
+          return (categoryNumbers[a._id] ?? 0) - (categoryNumbers[b._id] ?? 0);
+        });
+      case 'amount-desc':
+        return list.sort((a, b) => {
+          const diff = b.amount - a.amount;
+          return diff !== 0 ? diff : compareChronological(b, a);
+        });
+      case 'amount-asc':
+        return list.sort((a, b) => {
+          const diff = a.amount - b.amount;
+          return diff !== 0 ? diff : compareChronological(b, a);
+        });
+      case 'paidBy':
+        return list.sort((a, b) => {
+          const payerDiff = a.paidBy.localeCompare(b.paidBy, 'es');
+          return payerDiff !== 0 ? payerDiff : compareChronological(b, a);
+        });
+      case 'date':
+      default:
+        return list.sort((a, b) => compareChronological(b, a));
+    }
+  }, [expenses, sortBy, categoryNumbers]);
+
+  const totalGastado = expenses.reduce((acc, exp) => acc + exp.amount, 0);
 
   let matuNet = 0;
   const user1 = 'Matu';
   const user2 = 'Florcita';
 
-  expenses.forEach((exp: any) => {
+  expenses.forEach((exp) => {
     const personal = exp.personalAmount || 0;
     const sharedAmount = exp.amount - personal;
 
@@ -158,15 +222,40 @@ function GastosContent() {
       {loading ? (
         <div style={{ textAlign: 'center', color: 'var(--text-muted)', marginTop: '40px' }}>Cargando...</div>
       ) : (
-        <ExpenseList
-          expenses={expenses}
-          onDelete={requestDelete}
-          onEdit={view === 'history' ? (expense) => setExpenseToEdit(expense) : undefined}
-        />
+        <>
+          {expenses.length > 0 && (
+            <div className="card sort-bar-card">
+              <div className="sort-bar-label">
+                <ArrowUpDown size={15} />
+                <span>Ordenar por</span>
+              </div>
+              <div className="sort-pills" role="group" aria-label="Ordenar gastos">
+                {SORT_OPTIONS.map((option) => (
+                  <button
+                    key={option.id}
+                    type="button"
+                    aria-pressed={sortBy === option.id}
+                    className={`sort-pill ${sortBy === option.id ? 'active' : ''}`}
+                    onClick={() => setSortBy(option.id)}
+                  >
+                    {option.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <ExpenseList
+            expenses={sortedExpenses}
+            categoryNumbers={categoryNumbers}
+            onDelete={requestDelete}
+            onEdit={view === 'history' ? (expense) => setExpenseToEdit(expense) : undefined}
+          />
+        </>
       )}
 
       <EditExpenseModal
-        expense={expenseToEdit}
+        expense={view === 'history' ? expenseToEdit : null}
         onClose={() => setExpenseToEdit(null)}
         onSaved={() => {
           setExpenseToEdit(null);
@@ -193,8 +282,6 @@ function GastosContent() {
     </main>
   );
 }
-
-import { Suspense } from 'react';
 
 export default function GastosPage() {
   return (
