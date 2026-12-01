@@ -335,3 +335,164 @@
 .toggle-switch.active .toggle-switch-handle {
   transform: translateX(22px);
 }
+
+/* Native Edit Expense Modal */
+dialog.kawaii-dialog {
+  margin: auto;
+  border: none;
+  border-radius: 24px;
+  padding: 24px;
+  width: min(92vw, 480px);
+  max-width: 92vw;
+  max-height: 90dvh;
+  overflow-y: auto;
+  background: white;
+  color: var(--text-main);
+  box-shadow: 0 10px 40px rgba(255, 183, 178, 0.45);
+}
+
+dialog.kawaii-dialog[open] {
+  animation: scaleUp 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+dialog.kawaii-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.kawaii-dialog::backdrop {
+  background-color: rgba(255, 228, 242, 0.85);
+  backdrop-filter: blur(5px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.edit-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.edit-modal-title {
+  color: var(--primary);
+  font-size: 1.5rem;
+  margin: 0;
+}
+
+.category-btn {
+  border: none;
+  font-family: inherit;
+}
+
+.edit-comment-textarea {
+  field-sizing: content;
+  width: 100%;
+  height: auto;
+  min-block-size: 3lh;
+  max-block-size: 8lh;
+  resize: vertical;
+  line-height: 1.45;
+}
+
+.form-error {
+  color: #d9534f;
+  background: #fff0f1;
+  border: 1px solid var(--danger);
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+/* Expense Card Actions & Edit Info */
+.expense-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.expense-amount {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--primary);
+}
+
+.expense-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.icon-action-btn {
+  background: #faf7fa;
+  border: none;
+  border-radius: 10px;
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.15s ease, background-color 0.2s ease;
+}
+
+.icon-action-btn.edit {
+  color: var(--text-muted);
+}
+
+.icon-action-btn.edit:hover {
+  background: #eef0fa;
+  color: #7c88c4;
+  transform: translateY(-1px);
+}
+
+.icon-action-btn.delete {
+  color: var(--danger);
+}
+
+.icon-action-btn.delete:hover {
+  background: #ffe8eb;
+  transform: translateY(-1px);
+}
+
+.icon-action-btn:focus-visible,
+.category-btn:focus-visible,
+.toggle-btn:focus-visible,
+.toggle-switch:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.edited-badge {
+  font-size: 0.7rem;
+  background: #eef0fa;
+  color: #7c88c4;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-weight: 700;
+}
+
+.edit-comment-box {
+  margin-top: 8px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: #f5f6fc;
+  border: 1px dashed var(--accent);
+  color: var(--text-main);
+  font-size: 0.82rem;
+  line-height: 1.35;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  word-break: break-word;
+}
+
+@media (max-width: 480px) {
+  dialog.kawaii-dialog {
+    padding: 18px;
+    width: 94vw;
+  }
+}

@@ -8,6 +8,8 @@ export interface IExpense extends mongoose.Document {
   description: string;
   personalAmount?: number;
   personalFor?: string;
+  editComment?: string;
+  editedAt?: Date;
   createdAt: Date;
 }
 
@@ -39,6 +41,13 @@ const ExpenseSchema = new mongoose.Schema<IExpense>({
   personalFor: {
     type: String,
     default: '',
+  },
+  editComment: {
+    type: String,
+    default: '',
+  },
+  editedAt: {
+    type: Date,
   },
   createdAt: {
     type: Date,

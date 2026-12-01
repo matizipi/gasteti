@@ -2,7 +2,8 @@
 
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
-import ExpenseList from '@/components/ExpenseList';
+import ExpenseList, { type Expense } from '@/components/ExpenseList';
+import EditExpenseModal from '@/components/EditExpenseModal';
 
 function GastosContent() {
   const searchParams = useSearchParams();
@@ -12,19 +13,21 @@ function GastosContent() {
   const [selectedMonth, setSelectedMonth] = useState(currentDate.getMonth() + 1); // 1-12
   const [selectedYear, setSelectedYear] = useState(currentDate.getFullYear());
   
-  const [expenses, setExpenses] = useState([]);
+  const [expenses, setExpenses] = useState<Expense[]>([]);
   const [loading, setLoading] = useState(true);
+  const [refreshKey, setRefreshKey] = useState(0);
+  const [expenseToDelete, setExpenseToDelete] = useState<string | null>(null);
+  const [expenseToEdit, setExpenseToEdit] = useState<Expense | null>(null);
 
   // If view is 'current', always force current month/year
   useEffect(() => {
+    setExpenseToEdit(null);
     if (view === 'current') {
       const d = new Date();
       setSelectedMonth(d.getMonth() + 1);
       setSelectedYear(d.getFullYear());
     }
   }, [view]);
-
-  const [expenseToDelete, setExpenseToDelete] = useState<string | null>(null);
 
   useEffect(() => {
     async function fetchExpenses() {
@@ -42,7 +45,7 @@ function GastosContent() {
       }
     }
     fetchExpenses();
-  }, [selectedMonth, selectedYear, view]);
+  }, [selectedMonth, selectedYear, view, refreshKey]);
 
   const requestDelete = (id: string) => {
     setExpenseToDelete(id);
@@ -155,8 +158,21 @@ function GastosContent() {
       {loading ? (
         <div style={{ textAlign: 'center', color: 'var(--text-muted)', marginTop: '40px' }}>Cargando...</div>
       ) : (
-        <ExpenseList expenses={expenses} onDelete={requestDelete} />
+        <ExpenseList
+          expenses={expenses}
+          onDelete={requestDelete}
+          onEdit={view === 'history' ? (expense) => setExpenseToEdit(expense) : undefined}
+        />
       )}
+
+      <EditExpenseModal
+        expense={expenseToEdit}
+        onClose={() => setExpenseToEdit(null)}
+        onSaved={() => {
+          setExpenseToEdit(null);
+          setRefreshKey(prev => prev + 1);
+        }}
+      />
 
       {expenseToDelete && (
         <div className="modal-overlay">

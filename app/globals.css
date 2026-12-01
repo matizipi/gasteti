@@ -98,20 +98,20 @@ body {
 }
 
 /* Inputs */
-input, select {
+input, select, textarea {
   font-family: 'Nunito', sans-serif;
   width: 100%;
   padding: 14px 20px;
   border-radius: 16px;
   border: 2px solid #f0e6f0;
-  font-size: 1rem;
+  font-size: max(1rem, 1em);
   color: var(--text-main);
   background-color: #faf7fa;
   transition: all 0.2s ease;
   outline: none;
 }
 
-input:focus, select:focus {
+input:focus, select:focus, textarea:focus {
   border-color: var(--primary);
   background-color: white;
   box-shadow: 0 0 0 4px rgba(255, 183, 178, 0.2);
